@@ -6,14 +6,78 @@ Examples:
 LCS for input Sequences “ABCDGH” and “AEDFHR” is “ADH” of length 3.
 LCS for input Sequences “AGGTAB” and “GXTXAYB” is “GTAB” of length 4.
 
-___________________________________________
-|  |  |  |  |  |  |  |  |  
+___________________________________
+|LCS |0  | A|  G|  G|  T|  A|  B|  
 ---------------------------------
-|  |  |  |  |  |  |  |  |  
+| 0 |  0|  0|  0|  0|  0|  0|  0|  
 ---------------------------------
-|  |  |  |  |  |  |  |  |  
+| G |  0|  0|  1|  1|  1|  1|  1|  
 ---------------------------------
-|  |  |  |  |  |  |  |  |  
+| X |  0|  0|  1|  1|  1|  1|  1|  
 ---------------------------------
-|  |  |  |  |  |  |  |  |  
+| T |  0|  0|  1|  1|  2|  2|  2|  
 ---------------------------------
+| X |  0|  0|  1|  1|  2|  2|  2|  
+---------------------------------
+| A |  0|  1|  1|  1|  2|  3|  3|  
+---------------------------------
+| B |  0|  1|  1|  1|  2|  3|  4|  
+___________________________________
+Say the two strings are stored in X and Y and the length of X is m and the length of Y is n. We maintain a table called LCS where we store the Longest Common Subsequence upto X[i-1] and Y[j-1].
+If X[i-1] == Y[j-1] then LCS[i,j] = LCS[i-1,j-1] +1 i.e prev diagonal element +1. 
+If  X[i-1] is not equal to Y[j-1] then LCS[i,j] = max(LCS[i-1,j], LCS[i,j-1]).
+That is if the letters X[i-1] and Y[j-1] are same then add one to diagonal element.
+If the letters are not the same then select the max value between the element above and the element to the left. 
+Also,note we are comparing X[i-1] and Y[j-1] because we are starting the iterators i and j from 1 and not 0.
+
+/* Dynamic Programming C/C++ implementation of LCS problem */
+#include<bits/stdc++.h>
+  
+int max(int a, int b);
+  
+/* Returns length of LCS for X[0..m-1], Y[0..n-1] */
+int lcs( char *X, char *Y, int m, int n )
+{
+   int L[m+1][n+1];
+   int i, j;
+  
+   /* Following steps build L[m+1][n+1] in bottom up fashion. Note 
+      that L[i][j] contains length of LCS of X[0..i-1] and Y[0..j-1] */
+   for (i=0; i<=m; i++)
+   {
+     for (j=0; j<=n; j++)
+     {
+       if (i == 0 || j == 0)
+         L[i][j] = 0;
+  
+       else if (X[i-1] == Y[j-1])
+         L[i][j] = L[i-1][j-1] + 1;
+  
+       else
+         L[i][j] = max(L[i-1][j], L[i][j-1]);
+     }
+   }
+    
+   /* L[m][n] contains length of LCS for X[0..n-1] and Y[0..m-1] */
+   return L[m][n];
+}
+  
+/* Utility function to get max of 2 integers */
+int max(int a, int b)
+{
+    return (a > b)? a : b;
+}
+  
+/* Driver program to test above function */
+int main()
+{
+  char X[] = "AGGTAB";
+  char Y[] = "GXTXAYB";
+  
+  int m = strlen(X);
+  int n = strlen(Y);
+  
+  printf("Length of LCS is %dn", lcs( X, Y, m, n ) );
+ 
+  return 0;
+}
